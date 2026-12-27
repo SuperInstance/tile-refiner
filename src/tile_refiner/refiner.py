@@ -25,7 +25,7 @@ class Tile:
 def tokenize(text: str) -> List[str]:
     """Simple tokenizer: lowercase and extract words."""
     text = text.lower()
-    words = re.findall(r'\b[a-z]+\b', text)
+    words = re.findall(r'\b[a-z][a-z0-9]*\b', text)  # keep alphanumeric terms (doc1)
     return words
 
 
@@ -42,7 +42,9 @@ def compute_idf(documents: List[List[str]]) -> Dict[str, float]:
             idf[term] = idf.get(term, 0) + 1
 
     for term, count in idf.items():
-        idf[term] = math.log(n / count)
+        # Smoothed IDF (sklearn-style): plain log(n/count) is 0 for every
+        # term in a one-document corpus, zeroing all confidences.
+        idf[term] = math.log((1 + n) / (1 + count)) + 1.0
 
     return idf
 
@@ -153,7 +155,7 @@ class TileRefiner:
                 # Use max TF-IDF score as base, normalized by content length
                 max_score = max(score for _, score in keywords)
                 content_length_factor = min(1.0, len(tile.content) / 50.0)
-                base_conf = max_score * content_length_factor
+                base_conf = min(1.0, max_score * content_length_factor)
             else:
                 # Fallback: give some confidence based on content length
                 base_conf = min(0.5, len(tile.content) / 100.0)
