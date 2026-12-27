@@ -15,11 +15,12 @@ classifiers = [
     "Topic :: Text Processing",
 ]
 
+requires-python = ">=3.10"
+dependencies = []
+
 [project.urls]
 Homepage = "https://github.com/SuperInstance/tile-refiner"
 Repository = "https://github.com/SuperInstance/tile-refiner"
-requires-python = ">=3.10"
-dependencies = []
 
 [tool.setuptools.packages.find]
 where = ["src"]
